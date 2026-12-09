@@ -734,6 +734,9 @@ function moveGhost(ghost: Ghost, dt: number, player: THREE.Vector3): 'teleported
     return null;
   }
 
+  // Im Visier & in Fangreichweite: Geist hält still, damit man ihn (besonders am Handy) fangen kann.
+  // Schwieriger wird es ab Level 3 übers Losreißen beim Fangen, nicht übers Wegwandern.
+  if (data.targeted) return null;
 
   // In den letzten Sekunden herbeigerufen: schwebt zu dir bzw. bleibt in deiner Nähe (kein Wandern/Flüchten mehr)
   if (data.summoned) {
@@ -1013,6 +1016,8 @@ function applyUv(obj: THREE.Object3D): void {
 export function setStruggle(target: Ghost | null, progress: number): void {
   for (const ghost of activeGhosts) {
     ghost.object.userData.struggle = ghost === target ? Math.min(1, Math.max(0, progress)) : 0;
+    // Im Visier & in Fangreichweite → Geist hält still (siehe moveGhost)
+    ghost.object.userData.targeted = ghost === target;
   }
 }
 

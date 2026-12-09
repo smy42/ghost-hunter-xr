@@ -32,8 +32,8 @@ npm run preview     # gebauten Stand lokal ansehen
 | UV-Licht an/aus | F | UV-Button | UV-Button |
 | Pause | P | Pause-Button | Pause-Button |
 
-- **UV-Licht:** Ohne Licht sind die Geister kaum zu sehen und nicht fangbar. Der Akku leert sich beim Leuchten und lädt sich im Dunkeln wieder auf.
-- **Fangen:** Geist in die Bildmitte nehmen, näher als 1,2 m herangehen und schnell tippen, bis der Fangbalken voll ist.
+- **UV-Licht:** Ohne Licht sind die Geister kaum zu sehen und nicht fangbar. Der Akku leert sich beim Leuchten und lädt sich im Dunkeln wieder auf. Zu Beginn jeder Runde ist das Licht aus.
+- **Fangen:** Geist in die Bildmitte nehmen, näher als 1,2 m herangehen und schnell tippen, bis der Fangbalken voll ist. Solange ein Geist im Visier ist, hält er still.
 - **Geistertypen:** normal (+100, bei Befreiung durch den bösen Geist wieder −100) · flink (braucht mehr Taps) · **böse, rote Aura** (nicht fangen – sonst kommen alle gefangenen Geister frei) · **Time-Geist, goldene Aura** (+10 Sekunden).
 - **Hilfen:** Radar oben rechts und Pfeil mit Distanz zum nächsten Geist. In den letzten 10 Sekunden kommen weit entfernte Geister zu dir.
 - **AR-Start („Ritual"):** In die Mitte des Raums stellen und die Raumgröße eingeben – daraus ergibt sich, wie weit weg die Geister erscheinen.

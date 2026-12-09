@@ -106,6 +106,9 @@ export class Hud {
   private uvLabel = document.createElement('b');
   private batteryText = document.createElement('small');
   private lastUvKey = '';
+  /** Erinnerung „UV einschalten" am Fadenkreuz (nach Capture-Versuch ohne Licht) */
+  private uvReminder: '' | 'off' | 'empty' = '';
+  private uvReminderTimer = 0;
   private levelBadge = document.createElement('div');
   private lastLevel = -1;
   private scoreBadge = document.createElement('div');
@@ -727,23 +730,46 @@ export class Hud {
    */
   updateAim(aim: { type: string | null; progress: number; tooFar: boolean }): void {
     const progress = Math.round(aim.progress);
-    const key = `${aim.type}|${progress}|${aim.tooFar}`;
+    const key = `${aim.type}|${progress}|${aim.tooFar}|${this.uvReminder}`;
     if (key === this.lastAimKey) return;
     this.lastAimKey = key;
 
     const inRange = aim.type !== null && !aim.tooFar;
-    this.crosshair.classList.toggle('is-far', aim.tooFar);
+    this.crosshair.classList.toggle('is-far', aim.tooFar || this.uvReminder !== '');
     this.crosshair.classList.toggle('is-target', inRange);
     this.crosshair.classList.toggle('is-evil', inRange && aim.type === 'evil');
     this.crosshair.classList.toggle('is-time', inRange && aim.type === 'timeadd');
     this.crosshair.classList.toggle('is-fast', inRange && aim.type === 'fast');
     this.crosshair.style.setProperty('--progress', String(progress));
     const label = this.crosshair.querySelector<HTMLElement>('.ch-label')!;
-    label.textContent = aim.tooFar
+    label.textContent = this.uvReminder === 'empty'
+      ? 'UV BATTERY EMPTY…'
+      : this.uvReminder === 'off'
+        ? 'TURN ON YOUR UV LIGHT'
+        : aim.tooFar
       ? 'GET CLOSER…'
       : aim.type === 'timeadd' ? '+10 s'
         : aim.type === 'fast' ? 'TAP FAST!'
           : ''; // beim bösen Geist bewusst KEIN Text – nur rotes Fadenkreuz
+  }
+
+  /**
+   * Capture ohne UV-Licht → kurz „Turn on your UV light" am Fadenkreuz + UV-Button pulsiert.
+   * @param empty Akku leer → stattdessen „UV battery empty…"
+   */
+  showUvReminder(empty: boolean): void {
+    this.uvReminder = empty ? 'empty' : 'off';
+    this.lastAimKey = ''; // Fadenkreuz-Text sofort neu setzen
+    this.uvButton.classList.remove('remind');
+    void this.uvButton.offsetWidth; // Animation neu starten
+    this.uvButton.classList.add('remind');
+    this.vibrate(40);
+    window.clearTimeout(this.uvReminderTimer);
+    this.uvReminderTimer = window.setTimeout(() => {
+      this.uvReminder = '';
+      this.lastAimKey = '';
+      this.uvButton.classList.remove('remind');
+    }, 1500);
   }
 
   /** true, solange die Jagd-Anzeige sichtbar ist (nicht im Menü / Endscreen) */

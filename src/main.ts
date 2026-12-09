@@ -65,11 +65,13 @@ hud.setHighestLevel(game.highestLevel);
 
 /** Ein Fangversuch – egal ob Capture-Button, Linksklick oder E. */
 function capture(): void {
-  if (
-    game.snapshot.status !== 'playing' ||
-    game.snapshot.paused ||
-    !game.snapshot.uvOn
-  ) return;
+  const { status, paused, uvOn, battery } = game.snapshot;
+  if (status !== 'playing' || paused) return;
+  // Ohne UV-Licht kein Fangen → kurze Erinnerung am Fadenkreuz (wie „Get closer")
+  if (!uvOn) {
+    hud.showUvReminder(battery < 1);
+    return;
+  }
 
   playCapture();
   game.capture();

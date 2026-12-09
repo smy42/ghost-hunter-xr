@@ -1219,3 +1219,13 @@ canvas {
     font-size: 13px;
   }
 }
+
+/* Capture ohne UV-Licht → UV-Button pulsiert kurz (hud.showUvReminder) */
+.hud-uv.remind { border-color: #b06cff; animation: uv-remind 0.5s ease-in-out 3; }
+@keyframes uv-remind {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 6px rgba(176, 108, 255, 0.3); }
+  50%      { transform: scale(1.12); box-shadow: 0 0 26px rgba(176, 108, 255, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-uv.remind { animation: none; box-shadow: 0 0 22px rgba(176, 108, 255, 0.9); }
+}

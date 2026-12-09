@@ -31,7 +31,7 @@ export class Game {
   /** Gibt an, ob die Runde pausiert ist. */
   private paused = false;
   // UV-Licht und Akku
-  private uvOn = true;
+  private uvOn = false;
   private battery = 100;
 
   /** Akkuverbrauch pro Sekunde */
@@ -106,7 +106,7 @@ export class Game {
     this.started = true;
     this.status = 'playing';
     this.paused = false;
-    this.uvOn = true;
+    this.uvOn = false; // Licht startet aus → Spieler schaltet es bewusst ein (spart Akku)
     this.battery = 100;
     this.targetedGhost = null;
     this.captureProgress = 0;
