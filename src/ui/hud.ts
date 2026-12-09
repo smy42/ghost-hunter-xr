@@ -322,8 +322,8 @@ export class Hud {
       <section class="howto-page" data-page="2">
         ${card('⏱️', 'Countdown', 'You have limited time. Catch the time ghost for +10 seconds.')}
         ${card('🏆', 'Win', 'Catch all ghosts (except the evil one) to complete the hunt.')}
-        ${card('💀', 'Lose', "If a ghost escapes or time runs out, it's game over.")}
-        ${card('⭐', 'Score', 'Every ghost gives 100 points. Be fast!')}
+        ${card('💀', 'Lose', "If time runs out, they get you – game over.")}
+        ${card('⭐', 'Score', 'Every ghost gives 100 points. Your score adds up over all levels.')}
         <div class="howto-nav">
           <button class="btn" data-action="prev">Back</button>
           <button class="btn btn-primary" data-action="start">▶&nbsp; Start Hunt</button>
@@ -363,8 +363,12 @@ export class Hud {
       <div class="settings-list">
         ${toggle('sound', '🔊 Sound')}
         ${toggle('vibration', '📳 Vibration', 'Android only')}
-        ${toggle('scary', '😱 Jumpscares', 'Scary effects on the start screen')}
+        ${toggle('scary', '😱 Jumpscares', 'Scary effects on the start screen and at game over')}
       </div>
+      <p class="credits">
+        3D models from Sketchfab by 66md66, Joozz, warbossdil, kira.is.real and Alexey
+        (CC BY 4.0 / CC BY-NC 4.0) · Sounds from Pixabay
+      </p>
     `;
 
     this.settingsScreen.querySelectorAll<HTMLInputElement>('input[data-setting]').forEach((input) => {
