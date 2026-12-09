@@ -1111,56 +1111,14 @@ canvas {
 }
 
 
-/* ===== Querformat für mobilen 3D-Modus ===== */
+/* ===== Hochformat am Handy (3D-Modus): Joystick kleiner, damit er den Capture-Button nicht berührt ===== */
 
-#rotate-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  z-index: 99999;
-  background: #07050a;
-  color: white;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
-  box-sizing: border-box;
-}
-
-.rotate-content {
-  max-width: 320px;
-}
-
-.rotate-icon {
-  font-size: 72px;
-  margin-bottom: 20px;
-  animation: rotate-phone 2s ease-in-out infinite alternate;
-}
-
-.rotate-content h2 {
-  font-family: 'Creepster', cursive;
-  font-size: 36px;
-  color: #4fe39a;
-  margin: 0 0 12px;
-}
-
-.rotate-content p {
-  font-size: 15px;
-  color: #c9bcbf;
-  line-height: 1.5;
-}
-
-@keyframes rotate-phone {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(90deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rotate-icon {
-    animation: none;
+@media (orientation: portrait) and (max-width: 500px) {
+  .joystick-base {
+    left: 16px !important;
+    bottom: 32px !important;
+    width: 100px !important;
+    height: 100px !important;
   }
 }
 

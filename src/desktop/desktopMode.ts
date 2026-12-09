@@ -494,6 +494,7 @@ export class DesktopMode {
     if (!this.isTouchDevice || this.joystickBase) return;
 
     const base = document.createElement('div');
+    base.className = 'joystick-base'; // Größe im Hochformat: siehe style.css
     base.style.cssText = `
     position: fixed;
     left: 30px;

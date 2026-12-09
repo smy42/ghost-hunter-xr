@@ -122,30 +122,6 @@ game.onTimeGhostCaught = () => {
 let mode: GameMode = 'desktop';
 let ghosts: Ghost[] = [];
 
-// Querformat-Hinweis nur für mobile Geräte im 3D-Modus
-const rotateOverlay = document.createElement('div');
-rotateOverlay.id = 'rotate-overlay';
-rotateOverlay.innerHTML = `
-  <div class="rotate-content">
-    <div class="rotate-icon">📱</div>
-    <h2>Rotate your phone</h2>
-    <p>Turn your phone sideways to play Ghost Hunter XR!</p>
-  </div>
-`;
-document.body.appendChild(rotateOverlay);
-
-function updateOrientation(): void {
-  const isMobile = window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
-  const isPortrait = window.innerHeight > window.innerWidth;
-
-  rotateOverlay.style.display =
-    mode === 'desktop' && isMobile && isPortrait ? 'flex' : 'none';
-}
-
-window.addEventListener('resize', updateOrientation);
-window.addEventListener('orientationchange', updateOrientation);
-updateOrientation();
-
 // Desktop: Geist mit linker Maustaste oder E einfangen.
 // Funktioniert auch OHNE gesperrten Mauszeiger (z. B. Touch-Laptop, wo der Browser nicht sperrt).
 window.addEventListener('mousedown', (event) => {
