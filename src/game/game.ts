@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────
-// BEREICH: Gameplay (Zielen, Fangen, Score) → Person B
+// BEREICH: Gameplay (Zielen, Fangen, Score) → Ayten
 // ─────────────────────────────────────────────
 
 import * as THREE from 'three';
@@ -23,6 +23,8 @@ export class Game {
   private started = false;
   /** Aktuelles Level der Runde */
   private level = 1;
+  /** localStorage-Schlüssel für das höchste freigeschaltete Level */
+  private static readonly HIGHEST_LEVEL_KEY = 'ghost-hunter-highest-level';
   /** Gibt an, ob die Runde pausiert ist. */
   private paused = false;
   // UV-Licht und Akku
@@ -278,6 +280,21 @@ export class Game {
     return this.level;
   }
 
+  /** Level für die nächste Runde setzen (z. B. „Start Hunt" = 1, „Continue" = höchstes Level). */
+  setLevel(level: number): void {
+    this.level = Math.max(1, Math.floor(level));
+  }
+
+  /** Höchstes freigeschaltete Level (bleibt über Neuladen erhalten, für „Continue"). */
+  get highestLevel(): number {
+    try {
+      const saved = Number(localStorage.getItem(Game.HIGHEST_LEVEL_KEY));
+      return Number.isFinite(saved) && saved > 1 ? Math.floor(saved) : 1;
+    } catch {
+      return 1; // localStorage nicht verfügbar (z. B. privater Modus)
+    }
+  }
+
   /** Nächstes Level auswählen und Fortschritt speichern. */
   nextLevel(): number {
     if (this.status !== 'won') return this.level;
@@ -285,15 +302,8 @@ export class Game {
     this.level += 1;
 
     try {
-      const highest = Number(
-        localStorage.getItem('ghost-hunter-highest-level') ?? 1
-      );
-
-      if (this.level > highest) {
-        localStorage.setItem(
-          'ghost-hunter-highest-level',
-          String(this.level)
-        );
+      if (this.level > this.highestLevel) {
+        localStorage.setItem(Game.HIGHEST_LEVEL_KEY, String(this.level));
       }
     } catch {
       // Falls localStorage nicht verfügbar ist
@@ -315,7 +325,6 @@ export class Game {
       score: this.score,
       time: this.time,
       status: this.status,
-      // TODO (Person B): Platzhalter – echte Werte mit Level-System, UV-Akku und Pause
       level: this.level,
       uvOn: this.uvOn,
       battery: this.battery,

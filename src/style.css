@@ -28,7 +28,7 @@ canvas {
   pointer-events: auto;
 }
 
-/* ===== Interface (Person C) ===== */
+/* ===== Interface (Begüm) ===== */
 :root {
   --green: #4fe39a;
   --blood: #b3001b;
@@ -580,9 +580,9 @@ canvas {
 
 /* --- Jumpscare --- */
 .jumpscare {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 100000; /* über dem Game-Over-Screen (z-index 99999) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -757,7 +757,7 @@ canvas {
   .atmosphere-flicker { animation: none; }
 }
 
-/* ========== HUD: Pause, Level, UV-Licht (Person C) ========== */
+/* ========== HUD: Pause, Level, UV-Licht (Begüm) ========== */
 
 /* Tastenhinweise nur mit Maus/Tastatur zeigen, nicht auf dem Handy */
 #ui kbd {
@@ -955,7 +955,7 @@ canvas {
   15%, 80% { opacity: 1; }
 }
 
-/* ========== Radar & Pfeil zum nächsten Geist (Person C) ========== */
+/* ========== Radar & Pfeil zum nächsten Geist (Begüm) ========== */
 
 /* --- Mini-Radar oben rechts, unter „Ghosts left" --- */
 .hud-radar {
@@ -1082,7 +1082,7 @@ canvas {
   .radar-sweep, .radar-dot.type-evil, .arrow-icon { animation: none; }
 }
 
-/* --- Punktestand unter Pause & Level (Person C) --- */
+/* --- Punktestand unter Pause & Level (Begüm) --- */
 .hud-score {
   position: absolute;
   top: 88px;

@@ -3,9 +3,11 @@
 //  core/     Szene, Kamera, Renderer (gemeinsam)
 //  xr/       AR-Session & Tracking         → Sümi
 //  ghosts/   Geister spawnen & Modelle     → Sümi
-//  desktop/  3D-Modus & Steuerung          → Person B
-//  game/     Zielen, Fangen, Score         → Person B
-//  ui/       Screens & Anzeigen            → Person C
+//  desktop/  3D-Modus & Steuerung          → Ayten
+//  game/     Zielen, Fangen, Score         → Ayten
+//  ui/       Screens & Anzeigen            → Begüm
+//  audio/    Musik & Sounds                → Sümi
+//  effects/  Grusel-Atmosphäre (Vignette)  → Sümi
 
 import * as THREE from 'three';
 import './style.css';
@@ -19,15 +21,16 @@ import { getLevelConfig } from './game/levels';
 import { Hud } from './ui/hud';
 import { setupAtmosphere } from './effects/atmosphere';
 import { initAudio, startRoundAudio, pauseAudio, resumeAudio, updateAudio, playCapture, playSuccess, playWin, playGameOver, playGhostAppear, playEvilCaught, playTimeBonus, playMenuAudio, setTension, playTick, playJumpscare, startRitualAudio, playRitualConfirm, playEscape, playBreakFree, playApproach } from './audio/sound';
-import type { Ghost, GameMode, GameSnapshot, GhostBehavior, RoundStatus, SpawnOptions } from './types';
+import type { Ghost, GameMode, GameSnapshot, RoundStatus } from './types';
 
 const { scene, camera, renderer } = createSceneContext();
 const desktop = new DesktopMode(scene, camera);
 const game = new Game(camera);
 setupAtmosphere(); // vor dem HUD, damit es darunter liegt
 const hud = new Hud({
-  onStart: () => {
-    // Start Hunt / Try Again / Next Level
+  onStart: (level) => {
+    // Start Hunt (Level 1) / Continue (höchstes Level) / Try Again (gleiches Level)
+    if (level !== undefined) game.setLevel(level);
     if (mode === 'ar') {
       startARRound(); // AR: jede Runde wieder übers Ritual → Geister spawnen dort, wo man jetzt steht
       return;
@@ -38,6 +41,7 @@ const hud = new Hud({
   onCapture: () => capture(),
   onNextLevel: () => {
     game.nextLevel();
+    hud.setHighestLevel(game.highestLevel); // „Continue" im Startmenü
 
     if (mode === 'ar') {
       startARRound();
@@ -57,6 +61,7 @@ const hud = new Hud({
     if (game.snapshot.status === 'playing' && !game.snapshot.paused) game.toggleUv();
   },
 });
+hud.setHighestLevel(game.highestLevel);
 
 /** Ein Fangversuch – egal ob Capture-Button, Linksklick oder E. */
 function capture(): void {
@@ -141,9 +146,6 @@ window.addEventListener('resize', updateOrientation);
 window.addEventListener('orientationchange', updateOrientation);
 updateOrientation();
 
-// iPhone Camera AR – eigener Modus, unabhängig von Android WebXR
-
-
 // Desktop: Geist mit linker Maustaste oder E einfangen.
 // Funktioniert auch OHNE gesperrten Mauszeiger (z. B. Touch-Laptop, wo der Browser nicht sperrt).
 window.addEventListener('mousedown', (event) => {
@@ -216,10 +218,7 @@ function startRound(center: THREE.Vector3): void {
       mode,
       currentRoomSize(),
       level.radiusScale,
-      {
-        ...level.spawn,
-        ...testOverrides(),
-      }
+      level.spawn,
     )
   );
 
@@ -227,20 +226,6 @@ function startRound(center: THREE.Vector3): void {
   hud.showLevelIntro(game.currentLevel); // „Level 2 – They are moving…"
   startRoundAudio(ghosts);
 }
-
-/**
- * Nur zum Testen, bis das Level-System da ist: Verhalten über die URL einschalten, z. B.
- *   https://…:5173/?behaviors=wander,flee,teleport
- * Ohne Parameter: Geister stehen still (Level 1).
- */
-function testOverrides(): Partial<SpawnOptions> {
-  const param = new URLSearchParams(location.search).get('behaviors');
-  if (!param) return {};
-  return { behaviors: param.split(',').map((b) => b.trim()) as GhostBehavior[] };
-}
-
-/** Nur zum Testen, bis Person B das UV-Licht gebaut hat: ?uv=off → Geister so, als wäre das Licht aus */
-const TEST_UV_OFF = new URLSearchParams(location.search).get('uv') === 'off';
 
 /** Nur AR: Raumgröße in Metern (kürzere Seite) – eingegeben beim AR-Start-Ritual. */
 function currentRoomSize(): number {
@@ -272,7 +257,6 @@ setupAR(
 );
 
 // Render-Loop
-let lastStatusForCursor: RoundStatus = 'playing';
 const clock = new THREE.Clock();
 
 renderer.setAnimationLoop(() => {
@@ -292,10 +276,6 @@ renderer.setAnimationLoop(() => {
     game.update(dt);
   }
   const state: GameSnapshot = { ...game.snapshot, trackingLost };
-  // Game Over und Sieg sofort an das HUD melden
-  if (state.status === 'lost' || state.status === 'won') {
-    hud.update(state);
-  }
   const playing =
     state.status === 'playing' &&
     hud.isHunting &&
@@ -304,13 +284,9 @@ renderer.setAnimationLoop(() => {
 
   desktop.setJoystickVisible(mode === 'desktop' && playing);
 
-  setUvLight(state.uvOn && !TEST_UV_OFF);
+  setUvLight(state.uvOn);
   if (mode === 'desktop') {
-    desktop.setUvLight(
-      state.status === 'playing' &&
-      state.uvOn &&
-      !TEST_UV_OFF
-    );
+    desktop.setUvLight(state.status === 'playing' && state.uvOn);
   }
   if (!trackingLost && !state.paused) {
     updateStruggle(playing);
@@ -330,7 +306,6 @@ renderer.setAnimationLoop(() => {
   ) {
     desktop.unlock();
   } // Cursor für den Endscreen
-  lastStatusForCursor = state.status;
   hud.update(state);
   hud.updateAim(game.aim);
   if (hud.isHunting) hud.updateRadar(ghosts, camera); // Radar & Pfeil zum nächsten Geist

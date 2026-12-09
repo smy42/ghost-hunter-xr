@@ -115,9 +115,10 @@ export function resumeAudio(): void {
 // ---------- Menü / Runde ----------
 
 /** Zurück ins Menü (z. B. „Main Menu" nach Hunt Complete / Game Over): Menü-Musik, Spiel-Sounds aus. */
-// TODO (Person C): beim Button „Main Menu" von Game Over / Pause auch playMenuAudio() aufrufen (Hunt Complete macht es schon)
 export function playMenuAudio(): void {
   stopGhostSounds();
+  // Kommt man aus dem Pause-Menü, ist der Audio-Kontext angehalten (pauseAudio) → wieder starten
+  if (listener) void listener.context.resume();
   mode = 'menu';
 }
 

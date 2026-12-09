@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────
-// BEREICH: 3D-Modus (Desktop)   →  Person B
+// BEREICH: 3D-Modus (Desktop)   →  Ayten
 // ─────────────────────────────────────────────
 // Virtueller Raum + Steuerung, wenn kein AR verfügbar ist.
 // Das ist auch die Testumgebung für alle, die kein Android-Handy haben.

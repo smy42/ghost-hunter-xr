@@ -50,7 +50,10 @@ export interface SpawnOptions {
   mix: Record<GhostType, number>;
   /** Mindestabstand zum Spieler in Metern */
   minRadius: number;
-  /** Maximaler Abstand zum Spieler in Metern (AR: aus der Raumgröße · 3D: Grund-Radius × radiusScale des Levels) */
+  /**
+   * Maximaler Abstand zum Spieler in Metern (AR: aus der Raumgröße).
+   * Im 3D-Modus spawnen die Geister stattdessen in den Zimmern des Spukhauses (Kollisionsprüfung).
+   */
   maxRadius: number;
   /** Mindestabstand der Geister untereinander in Metern */
   minSpacing: number;
@@ -64,16 +67,16 @@ export interface SpawnOptions {
   spawnPoints?: THREE.Vector3[];
 }
 
-/** Werte für ein Level. Liegen in einer Level-Tabelle in game/ (Person B). */
+/** Werte für ein Level. Liegen in einer Level-Tabelle in game/ (Ayten). */
 export interface LevelConfig {
   level: number;
   /** Länge der Runde in Sekunden */
   roundTime: number;
   /**
-   * Nur 3D-Modus: Faktor auf den Grund-Radius → höhere Level = größerer Radius = schwieriger.
-   * z. B. Level 1: 1.0, Level 2: 1.2, Level 3: 1.4 …
-   * In AR bleibt der Radius gleich (der echte Raum wird nicht größer) –
-   * dort wird es über das Fangen schwieriger (mehr Taps, Geist wehrt sich / reißt sich los).
+   * Faktor auf den Grund-Radius (nur ohne Spukhaus-Kollision wirksam).
+   * Im Spukhaus (3D) spawnen die Geister in den Zimmern, in AR bleibt der Radius gleich
+   * (der echte Raum wird nicht größer). Schwieriger wird es über Bewegung, Zeit und das Fangen
+   * (mehr Taps, Geist wehrt sich / reißt sich ab Level 3 los).
    */
   radiusScale: number;
   /** Spawn-Werte ohne Radius (der kommt aus Raumgröße bzw. Grund-Radius × radiusScale) */
@@ -82,10 +85,7 @@ export interface LevelConfig {
 
 // ---------- Einstellungen ----------
 
-/**
- * Einstellungen des Spielers (gespeichert in localStorage, gebaut in ui/).
- * TODO (Person C): hud.ts soll diesen Typ statt seines eigenen verwenden.
- */
+/** Einstellungen des Spielers (gespeichert in localStorage, gebaut in ui/). */
 export interface Settings {
   sound: boolean;
   vibration: boolean;
@@ -104,7 +104,8 @@ export type RoundStatus = 'playing' | 'won' | 'lost';
 
 /**
  * Laufender Zustand, wird jeden Frame von game/ erzeugt und von allen gelesen.
- * Regel: Dinge, die sich laufend ändern → hier. Einmalige Ereignisse → GameEvent.
+ * Einmalige Ereignisse (Geist gefangen, entkommen …) laufen über Callbacks bzw. Rückgabewerte
+ * (z. B. game.onEvilCaught, updateGhosts() → appeared/escaped).
  */
 export interface GameSnapshot {
   ghostsLeft: number;
@@ -127,11 +128,3 @@ export interface GameSnapshot {
   /** AR-Tracking verloren. Schreibt: xr/ · Liest: ui/ (Overlay), game/ (pausiert Timer) */
   trackingLost: boolean;
 }
-
-/** Einmalige Ereignisse zwischen den Bereichen (Weiterleitung in main.ts). */
-export type GameEvent =
-  | { kind: 'trackingLost' }
-  | { kind: 'trackingRestored' }
-  | { kind: 'ghostCaught'; ghost: Ghost }
-  | { kind: 'ghostEscaped'; ghost: Ghost } // durch die Wand verschwunden
-  | { kind: 'ghostReturned'; ghost: Ghost }; // wieder aufgetaucht

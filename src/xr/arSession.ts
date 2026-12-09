@@ -15,10 +15,7 @@ export async function setupAR(
 ): Promise<void> {
   // Feature Detection: gibt es WebXR-AR überhaupt? (iPhone/Desktop: nein)
   const supported = 'xr' in navigator && (await navigator.xr!.isSessionSupported('immersive-ar'));
-  if (!supported) {
-    console.log('AR nicht verfügbar → 3D-Modus');
-    return;
-  }
+  if (!supported) return; // kein AR → es bleibt beim 3D-Modus
 
   // 'local': Startposition des Handys = Nullpunkt (0,0,0), auf Augenhöhe
   renderer.xr.setReferenceSpaceType('local');
@@ -35,8 +32,6 @@ export async function setupAR(
 
   renderer.xr.addEventListener('sessionstart', onStart);
   renderer.xr.addEventListener('sessionend', onEnd);
-
-  // TODO (Sümi): AR am Handy testen – bleiben die Geister beim Herumlaufen an ihrem Platz?
 }
 
 // ---------- Tracking-Verlust ----------

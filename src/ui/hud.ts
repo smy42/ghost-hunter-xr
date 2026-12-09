@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────
-// BEREICH: Interface (Screens & Anzeigen)   →  Person C
+// BEREICH: Interface (Screens & Anzeigen)   →  Begüm
 // ─────────────────────────────────────────────
 // Alles liegt im <div id="ui">. Dieses Element bleibt auch in AR sichtbar (dom-overlay).
 // Also: Anzeigen IMMER in #ui einhängen, nicht direkt in <body>.
@@ -14,8 +14,11 @@ const RADAR_RANGE = 8;
 const ARROW_MARGIN = { side: 44, top: 110, bottom: 150 };
 
 export interface HudCallbacks {
-  /** "Start Hunt" wurde gedrückt → Runde starten (main.ts) */
-  onStart: () => void;
+  /**
+   * Runde starten (main.ts).
+   * @param level gewünschtes Level („Start Hunt" = 1, „Continue" = höchstes); ohne = aktuelles Level (Try Again)
+   */
+  onStart: (level?: number) => void;
   onNextLevel?: () => void;
   /** Tap auf den Fang-Button (game/) */
   onCapture: () => void;
@@ -76,6 +79,7 @@ export class Hud {
   private lastStatus: GameSnapshot['status'] = 'playing';
   private screens: HTMLElement[] = [];
   private howToPage = 0;
+  private highestLevel = 1;
 
   // Anzeigen während der Jagd
   private huntLayer = document.createElement('div');
@@ -155,6 +159,14 @@ export class Hud {
 
   }
 
+  /** Höchstes freigeschaltete Level → „Continue"-Button im Startmenü (ab Level 2 sichtbar). */
+  setHighestLevel(level: number): void {
+    this.highestLevel = level;
+    const button = this.startScreen.querySelector<HTMLButtonElement>('[data-action="continue"]')!;
+    button.hidden = level <= 1;
+    button.innerHTML = `▶&nbsp; Continue – Level ${level}`;
+  }
+
   /** Aktuelle Einstellungen (z. B. hud.settings.sound) */
   get settings(): Settings {
     return this.settingsState;
@@ -210,6 +222,7 @@ export class Hud {
 
       <div class="start-buttons">
         <button class="btn btn-primary" data-action="start">▶&nbsp; Start Hunt</button>
+        <button class="btn" data-action="continue" hidden>Continue – Level 2</button>
         <button class="btn" data-action="howto">How to Play</button>
         <button class="btn" data-action="settings">Settings</button>
       </div>
@@ -218,7 +231,8 @@ export class Hud {
     `;
 
     this.onAction(this.startScreen, {
-      start: () => this.startHunt(),
+      start: () => this.startHunt(1),
+      continue: () => this.startHunt(this.highestLevel),
       howto: () => this.showHowTo(),
       settings: () => this.showSettings('start'),
     });
@@ -831,24 +845,22 @@ export class Hud {
     set('score', String(state.score));
     this.lostScreen.querySelector<HTMLElement>('[data-action="retry"]')!.innerHTML =
       `↻&nbsp; Try Again – Level ${state.level}`;
-    console.log('GAME OVER SCREEN WIRD ANGEZEIGT');
     this.show(this.lostScreen);
   }
 
-  /** Geist springt ins Bild (nur wenn „scary" an ist), danach der Game-Over-Screen. */
-  private playJumpscare(then: () => void): void {
-    if (!this.settingsState.scary) {
-      window.setTimeout(then, 600);
-      return;
-    }
-    this.huntLayer.hidden = true; // Timer & Fadenkreuz weg – nur noch der Geist
+  /**
+   * Geist springt ins Bild (nur wenn „scary" an ist).
+   * Liegt ÜBER dem Game-Over-Screen, der schon darunter angezeigt wird –
+   * so erscheint der Endscreen auch auf dem iPhone sicher (kein Warten auf einen Timer).
+   */
+  private playJumpscare(): void {
+    if (!this.settingsState.scary) return;
     this.jumpscare.hidden = false;
     this.jumpscare.classList.remove('go');
     void this.jumpscare.offsetWidth;
     this.jumpscare.classList.add('go');
     this.vibrate([300, 80, 400]);
     window.setTimeout(() => {
-      then();
       this.jumpscare.hidden = true;
       this.jumpscare.classList.remove('go');
     }, 1100);
@@ -910,9 +922,9 @@ export class Hud {
     this.show(this.huntLayer);
   }
 
-  private startHunt(): void {
+  private startHunt(level?: number): void {
     this.showHunt();
-    this.callbacks.onStart();
+    this.callbacks.onStart(level);
   }
 
   // ---------- Hilfsfunktionen ----------
@@ -960,8 +972,8 @@ export class Hud {
       window.clearTimeout(this.completeTimer);
       if (state.status === 'won') this.completeTimer = window.setTimeout(() => this.showComplete(state), 1300);
       if (state.status === 'lost') {
-        console.log('LOST erkannt – zeige Endscreen sofort');
-        this.showLost(state);
+        this.showLost(state); // sofort (iPhone-Fix) …
+        this.playJumpscare(); // … und der Jumpscare kurz darüber
       }
       this.lastStatus = state.status;
     }
