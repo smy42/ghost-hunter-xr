@@ -782,7 +782,7 @@ export class Hud {
 
       <div class="complete-stats">
         <div><small>Ghosts caught</small><b data-stat="ghosts">0</b></div>
-        <div><small>Score</small><b data-stat="score">0</b></div>
+        <div><small>Total score</small><b data-stat="score">0</b></div>
         <div><small>Time</small><b data-stat="time">0:00</b></div>
       </div>
 
@@ -820,7 +820,7 @@ export class Hud {
 
       <div class="complete-stats">
         <div><small>Ghosts caught</small><b data-stat="ghosts">0</b></div>
-        <div><small>Score</small><b data-stat="score">0</b></div>
+        <div><small>Total score</small><b data-stat="score">0</b></div>
       </div>
 
       <div class="start-buttons">

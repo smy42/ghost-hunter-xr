@@ -8,7 +8,10 @@ import { getLevelConfig } from './levels';
 
 export class Game {
   private ghosts: Ghost[] = [];
+  /** Gesamtpunkte über alle Levels eines Durchgangs (Start Hunt / Continue → wieder 0) */
   private score = 0;
+  /** Punkte zu Beginn der aktuellen Runde – bei „Try Again" wird darauf zurückgesetzt */
+  private roundStartScore = 0;
   private time = 0;
   private status: RoundStatus = 'playing';
   private camera: THREE.Camera;
@@ -95,7 +98,9 @@ export class Game {
     this.roundTime = config.roundTime;
 
     this.ghosts = ghosts;
-    this.score = 0;
+    // Nach einem Sieg (Next Level) bleiben die Punkte, sonst (Try Again) zurück auf den Rundenbeginn
+    if (this.status === 'won') this.roundStartScore = this.score;
+    else this.score = this.roundStartScore;
     this.time = 0;
     this.remaining = this.roundTime;
     this.started = true;
@@ -236,6 +241,9 @@ export class Game {
         }
       }
 
+      // Punkte der freigelassenen Geister wieder abziehen (sonst könnte man sie doppelt fangen)
+      this.score = Math.max(this.roundStartScore, this.score - freed * 100);
+
       // Böser Geist bleibt im Spiel
       ghost.caught = false;
       ghost.object.visible = true;
@@ -283,6 +291,9 @@ export class Game {
   /** Level für die nächste Runde setzen (z. B. „Start Hunt" = 1, „Continue" = höchstes Level). */
   setLevel(level: number): void {
     this.level = Math.max(1, Math.floor(level));
+    // Neuer Durchgang → Gesamtpunkte von vorne
+    this.score = 0;
+    this.roundStartScore = 0;
   }
 
   /** Höchstes freigeschaltete Level (bleibt über Neuladen erhalten, für „Continue"). */

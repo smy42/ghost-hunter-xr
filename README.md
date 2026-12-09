@@ -34,7 +34,7 @@ npm run preview     # gebauten Stand lokal ansehen
 
 - **UV-Licht:** Ohne Licht sind die Geister kaum zu sehen und nicht fangbar. Der Akku leert sich beim Leuchten und lädt sich im Dunkeln wieder auf.
 - **Fangen:** Geist in die Bildmitte nehmen, näher als 1,2 m herangehen und schnell tippen, bis der Fangbalken voll ist.
-- **Geistertypen:** normal (+100) · flink (braucht mehr Taps) · **böse, rote Aura** (nicht fangen – sonst kommen alle gefangenen Geister frei) · **Time-Geist, goldene Aura** (+10 Sekunden).
+- **Geistertypen:** normal (+100, bei Befreiung durch den bösen Geist wieder −100) · flink (braucht mehr Taps) · **böse, rote Aura** (nicht fangen – sonst kommen alle gefangenen Geister frei) · **Time-Geist, goldene Aura** (+10 Sekunden).
 - **Hilfen:** Radar oben rechts und Pfeil mit Distanz zum nächsten Geist. In den letzten 10 Sekunden kommen weit entfernte Geister zu dir.
 - **AR-Start („Ritual"):** In die Mitte des Raums stellen und die Raumgröße eingeben – daraus ergibt sich, wie weit weg die Geister erscheinen.
 
@@ -47,7 +47,7 @@ npm run preview     # gebauten Stand lokal ansehen
 | 3 | 40 s | 7 | wandern & flüchten, reißen sich beim Fangen los |
 | 4+ | 35 s | 8 | zusätzlich: verschwinden und tauchen woanders auf |
 
-Freigeschaltete Levels bleiben gespeichert („Continue" im Startmenü).
+Die Punkte werden über die Levels addiert („Try Again" setzt auf den Stand vor der Runde zurück). Freigeschaltete Levels bleiben gespeichert („Continue" im Startmenü).
 
 ## Projektstruktur
 
