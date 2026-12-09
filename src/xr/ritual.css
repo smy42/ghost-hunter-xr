@@ -157,3 +157,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ritual, .ritual-line, .ritual-size, .ritual-begin, .ritual-circle svg { animation: none; opacity: 1; }
 }
+
+/* Tracking verloren („Look around slowly…" liegt darüber) → Ritual-Text ausblenden, sonst überlappt alles.
+   Kommt das Tracking zurück, erscheint der Text wieder. */
+#ui:has(.tracking-overlay.visible) .ritual-content {
+  opacity: 0;
+  pointer-events: none;
+}
